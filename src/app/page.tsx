@@ -2,12 +2,10 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { motion } from "motion/react";
-import { useEffect, useState } from "react";
+import { motion, AnimatePresence } from "motion/react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
-  Moon,
-  Sun,
   Sparkles,
   User,
   GitFork,
@@ -18,8 +16,7 @@ import {
   Play,
   ShieldCheck,
 } from "lucide-react";
-import { Button, Card, Logo, SectionLabel } from "@/components/ui";
-import { useTheme } from "@/components/theme";
+import { Button, Card, Logo, SectionLabel, ThemeToggle, useLiveInView } from "@/components/ui";
 import { useJourney } from "@/lib/store";
 import { AgentLoopFlow } from "@/components/agent-loop";
 import { CheckpointStory } from "@/components/checkpoint-story";
@@ -35,29 +32,44 @@ const LOOP = [
 
 function LoopAnimation() {
   const [active, setActive] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const live = useLiveInView(wrapRef);
   useEffect(() => {
+    if (paused || !live) return;
     const t = setInterval(() => setActive((a) => (a + 1) % LOOP.length), 1400);
     return () => clearInterval(t);
-  }, []);
+  }, [paused, live]);
+  const step = LOOP[active];
   return (
-    <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
+    <div ref={wrapRef} className="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
       {LOOP.map((step, i) => {
         const Icon = step.icon;
         const isActive = i === active;
         return (
           <div key={step.label} className="flex items-center gap-2 sm:gap-3">
-            <motion.div
+            <motion.button
+              type="button"
+              onClick={() => setActive(i)}
+              onMouseEnter={() => {
+                setPaused(true);
+                setActive(i);
+              }}
+              onMouseLeave={() => setPaused(false)}
               animate={
                 isActive
                   ? { scale: 1.05, y: -3 }
                   : { scale: 1, y: 0 }
               }
               transition={{ type: "spring", stiffness: 300, damping: 20 }}
+              whileTap={{ scale: 0.96 }}
+              aria-label={`${step.label}: ${step.blurb}`}
+              aria-pressed={isActive}
               className={
                 "flex w-[104px] flex-col items-center gap-1.5 rounded-2xl border px-3 py-3 " +
                 (isActive
                   ? "border-accent/50 bg-accent-soft dot-ring"
-                  : "border-border bg-card")
+                  : "border-border bg-card hover:border-accent/40")
               }
             >
               <Icon
@@ -73,7 +85,7 @@ function LoopAnimation() {
               >
                 {step.label}
               </span>
-            </motion.div>
+            </motion.button>
             {i < LOOP.length - 1 ? (
               <motion.span
                 animate={isActive ? { x: [0, 4, 0], opacity: 1 } : { opacity: 0.3 }}
@@ -86,9 +98,20 @@ function LoopAnimation() {
           </div>
         );
       })}
-      <p className="mt-1 w-full text-center text-[12px] font-medium text-foreground/45">
-        The adaptive loop runs on every learner — including you.
-      </p>
+      <div className="mt-1 h-5 w-full text-center" aria-live="polite">
+        <AnimatePresence mode="wait">
+          <motion.p
+            key={step.label}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.2 }}
+            className="text-[12px] font-medium text-foreground/45"
+          >
+            <span className="text-accent">{step.label}</span> — {step.blurb}
+          </motion.p>
+        </AnimatePresence>
+      </div>
     </div>
   );
 }
@@ -112,8 +135,6 @@ function DemoLaunch() {
 }
 
 export default function Home() {
-  const { dark, toggle } = useTheme();
-
   return (
     <div className="relative">
       <header className="glass sticky top-0 z-30">
@@ -125,13 +146,7 @@ export default function Home() {
             <a href="#agents" className="hover:text-foreground">Agentic core</a>
           </nav>
           <div className="flex items-center gap-2.5">
-            <button
-              onClick={toggle}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-card text-foreground/70 hover:bg-muted"
-              aria-label="Toggle theme"
-            >
-              {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-            </button>
+            <ThemeToggle />
             <Link href="/onboarding">
               <Button size="md" className="hidden sm:inline-flex">Open EduPath</Button>
             </Link>
@@ -178,7 +193,13 @@ export default function Home() {
               className="mt-8 flex flex-wrap items-center justify-center gap-3"
             >
               <Link href="/onboarding">
-                <Button size="lg" icon={<ArrowRight className="h-4 w-4" />}>
+                <Button
+                  size="lg"
+                  className="group"
+                  icon={
+                    <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
+                  }
+                >
                   Build My Learning Path
                 </Button>
               </Link>
@@ -198,7 +219,13 @@ export default function Home() {
 
         <section id="problem" className="border-t border-border bg-muted/40 py-20">
           <div className="mx-auto max-w-[1200px] px-5">
-            <div className="mb-12 max-w-2xl">
+            <motion.div
+              initial={{ opacity: 0, y: 14 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-60px" }}
+              transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+              className="mb-12 max-w-2xl"
+            >
               <SectionLabel>The problem</SectionLabel>
               <h2 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
                 Static paths ignore that every learner starts somewhere different.
@@ -208,17 +235,25 @@ export default function Home() {
                 missing, in what order to learn, or what to do when they struggle. Traditional
                 platforms give everyone the same fixed course list.
               </p>
-            </div>
+            </motion.div>
             <div className="grid gap-4 md:grid-cols-3">
               {[
                 ["A generic roadmap", "“Learn these 12 courses” — identical for everyone, no matter what you already know."],
-                ["No reaction to struggle", "When you fail a concept, the next module still arrives whether you&apos;re ready or not."],
+                ["No reaction to struggle", "When you fail a concept, the next module still arrives whether you're ready or not."],
                 ["No explainable decisions", "If the platform changes your plan, you never learn why."],
-              ].map(([t, d]) => (
-                <Card key={t} className="p-6">
-                  <p className="font-semibold">{t}</p>
-                  <p className="mt-2 text-[13.5px] leading-relaxed text-foreground/55">{d}</p>
-                </Card>
+              ].map(([t, d], i) => (
+                <motion.div
+                  key={t}
+                  initial={{ opacity: 0, y: 16 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: "-60px" }}
+                  transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1], delay: i * 0.08 }}
+                >
+                  <Card className="surface-hover h-full p-6">
+                    <p className="font-semibold">{t}</p>
+                    <p className="mt-2 text-[13.5px] leading-relaxed text-foreground/55">{d}</p>
+                  </Card>
+                </motion.div>
               ))}
             </div>
           </div>
@@ -226,23 +261,35 @@ export default function Home() {
 
         <section id="how" className="py-20">
           <div className="mx-auto max-w-[1200px] px-5">
-            <div className="mb-10 max-w-2xl">
+            <motion.div
+              initial={{ opacity: 0, y: 14 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-60px" }}
+              transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+              className="mb-10 max-w-2xl"
+            >
               <SectionLabel>How it works</SectionLabel>
               <h2 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
                 The moment that changes the plan.
               </h2>
               <p className="mt-4 text-[15px] leading-relaxed text-foreground/60">
                 A learner takes a checkpoint. The Evaluation Agent spots a weakness. EduPath proposes
-                a new journey — and shows exactly why, with the evidence.
+                a new journey               — and shows exactly why, with the evidence.
               </p>
-            </div>
+            </motion.div>
             <CheckpointStory />
           </div>
         </section>
 
         <section id="agents" className="border-t border-border bg-muted/40 py-20">
           <div className="mx-auto max-w-[1200px] px-5">
-            <div className="mb-10 max-w-2xl">
+            <motion.div
+              initial={{ opacity: 0, y: 14 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-60px" }}
+              transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+              className="mb-10 max-w-2xl"
+            >
               <SectionLabel>Why agentic?</SectionLabel>
               <h2 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
                 Observe, reason, act, evaluate, adapt, explain.
@@ -251,11 +298,17 @@ export default function Home() {
                 EduPath isn&apos;t a chatbot with a study-plan template. It&apos;s an orchestration system with
                 specialized agents — each with tools, evidence, and a visible activity log.
               </p>
-            </div>
+            </motion.div>
             <AgentLoopFlow />
             <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
               <Link href="/onboarding">
-                <Button size="lg" icon={<ArrowRight className="h-4 w-4" />}>
+                <Button
+                  size="lg"
+                  className="group"
+                  icon={
+                    <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
+                  }
+                >
                   Build My Learning Path
                 </Button>
               </Link>

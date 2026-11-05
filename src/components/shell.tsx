@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { clsx } from "clsx";
 import { useState, type ReactNode } from "react";
+import { motion, AnimatePresence } from "motion/react";
 import {
   LayoutDashboard,
   User,
@@ -15,11 +16,8 @@ import {
   MessagesSquare,
   Menu,
   X,
-  Moon,
-  Sun,
 } from "lucide-react";
-import { Logo } from "@/components/ui";
-import { useTheme } from "@/components/theme";
+import { Logo, ThemeToggle } from "@/components/ui";
 import { useJourney } from "@/lib/store";
 
 const NAV = [
@@ -93,42 +91,76 @@ function DemoStepper() {
   );
 }
 
-export function AppShell({ children }: { children: ReactNode }) {
-  const pathname = usePathname();
-  const { dark, toggle } = useTheme();
-  const [open, setOpen] = useState(false);
-  const { state } = useJourney();
-
-  const pending = state.plan?.pendingChange;
-
-  const NavLinks = (
+function NavLinks({
+  group,
+  pathname,
+  pending,
+  onClick,
+}: {
+  group: "desktop" | "mobile";
+  pathname: string;
+  pending: boolean | undefined;
+  onClick: () => void;
+}) {
+  return (
     <>
-      {NAV.map((item) => {
+      {NAV.map((item, i) => {
         const active = pathname === item.href || pathname.startsWith(item.href + "/");
         const Icon = item.icon;
-        return (
+        const link = (
           <Link
-            key={item.href}
             href={item.href}
-            onClick={() => setOpen(false)}
-            className={clsx(
-              "flex items-center gap-3 rounded-xl px-3 py-2 text-[13.5px] font-medium transition-colors",
-              active
-                ? "bg-accent-soft text-accent"
-                : "text-foreground/55 hover:bg-muted hover:text-foreground"
-            )}
+            onClick={onClick}
+            className={
+              clsx(
+                "relative flex items-center gap-3 rounded-xl px-3 py-2 text-[13.5px] font-medium transition-colors",
+                active
+                  ? "text-accent"
+                  : "text-foreground/55 hover:bg-muted hover:text-foreground"
+              ) + (group === "mobile" ? " w-full" : "")
+            }
             aria-current={active ? "page" : undefined}
           >
-            <Icon className="h-[18px] w-[18px]" />
-            {item.label}
-            {item.href === "/roadmap" && pending ? (
-              <span className="ml-auto h-2 w-2 rounded-full bg-amber-400 ring-2 ring-amber-400/25" />
+            {active ? (
+              <motion.span
+                layoutId={group === "desktop" ? "nav-pill" : "nav-pill-mobile"}
+                className="absolute inset-0 rounded-xl bg-accent-soft"
+                transition={{ type: "spring", stiffness: 400, damping: 32 }}
+                aria-hidden
+              />
             ) : null}
+            <span className="relative z-10 flex items-center gap-3">
+              <Icon className="h-[18px] w-[18px]" />
+              {item.label}
+              {item.href === "/roadmap" && pending ? (
+                <span className="ml-auto h-2 w-2 rounded-full bg-amber-400 ring-2 ring-amber-400/25" />
+              ) : null}
+            </span>
           </Link>
+        );
+        return group === "mobile" ? (
+          <motion.div
+            initial={{ opacity: 0, x: -10 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.24, delay: 0.05 + i * 0.04, ease: [0.16, 1, 0.3, 1] }}
+            key={item.href}
+          >
+            {link}
+          </motion.div>
+        ) : (
+          <span key={item.href}>{link}</span>
         );
       })}
     </>
   );
+}
+
+export function AppShell({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+  const { state } = useJourney();
+
+  const pending = state.plan?.pendingChange;
 
   return (
     <div className="min-h-screen">
@@ -162,39 +194,45 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Logo />
           </div>
 
-          <nav className="hidden items-center gap-1 lg:flex">{NavLinks}</nav>
+          <nav className="hidden items-center gap-1 lg:flex">
+            <NavLinks group="desktop" pathname={pathname} pending={Boolean(pending)} onClick={() => setOpen(false)} />
+          </nav>
 
           <div className="flex items-center gap-2">
             <Link
               href="/ask"
-              className="hidden items-center gap-2 rounded-xl border border-border bg-card px-3.5 py-2 text-[13px] font-medium hover:bg-muted sm:inline-flex"
+              className="group hidden items-center gap-2 rounded-xl border border-border bg-card px-3.5 py-2 text-[13px] font-medium hover:bg-muted sm:inline-flex"
             >
-              <MessagesSquare className="h-4 w-4 text-accent" />
+              <MessagesSquare className="h-4 w-4 text-accent transition-transform duration-200 group-hover:-rotate-6" />
               Ask EduPath
             </Link>
-            <button
-              onClick={toggle}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-card text-foreground/70 hover:bg-muted"
-              aria-label="Toggle theme"
-            >
-              {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-            </button>
+            <ThemeToggle />
           </div>
         </div>
 
-        {open ? (
-          <nav className="border-t border-border px-4 py-3 lg:hidden">
-            <div className="flex flex-col gap-1">{NavLinks}</div>
-            <Link
-              href="/ask"
-              onClick={() => setOpen(false)}
-              className="mt-2 flex items-center gap-3 rounded-xl bg-accent-soft px-3 py-2 text-[13.5px] font-medium text-accent"
+        <AnimatePresence>
+          {open ? (
+            <motion.nav
+              initial={{ opacity: 0, y: -6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.18, ease: "easeOut" }}
+              className="border-t border-border px-4 py-3 lg:hidden"
             >
-              <MessagesSquare className="h-[18px] w-[18px]" />
-              Ask EduPath
-            </Link>
-          </nav>
-        ) : null}
+              <div className="flex flex-col gap-1">
+                <NavLinks group="mobile" pathname={pathname} pending={Boolean(pending)} onClick={() => setOpen(false)} />
+              </div>
+              <Link
+                href="/ask"
+                onClick={() => setOpen(false)}
+                className="mt-2 flex w-full items-center gap-3 rounded-xl bg-accent-soft px-3 py-2 text-[13.5px] font-medium text-accent"
+              >
+                <MessagesSquare className="h-[18px] w-[18px]" />
+                Ask EduPath
+              </Link>
+            </motion.nav>
+          ) : null}
+        </AnimatePresence>
       </header>
 
       <DemoStepper />

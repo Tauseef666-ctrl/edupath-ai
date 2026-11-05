@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import {
   BrainCircuit,
@@ -10,7 +10,7 @@ import {
   RefreshCw,
   Wrench,
 } from "lucide-react";
-import { Badge, cx } from "@/components/ui";
+import { Badge, cx, useLiveInView } from "@/components/ui";
 
 const LOOP = [
   { title: "Observe", icon: Eye, text: "Reads learner state — skills, projects, certifications, assessment evidence." },
@@ -27,8 +27,11 @@ const LOOP_MS = CYCLE_MS * LOOP.length;
 export function AgentLoopFlow() {
   const [active, setActive] = useState(0);
   const [cycle, setCycle] = useState(0);
+  const liveRef = useRef<HTMLDivElement>(null);
+  const live = useLiveInView(liveRef);
 
   useEffect(() => {
+    if (!live) return;
     const t = setInterval(() => {
       setActive((a) => {
         const next = (a + 1) % LOOP.length;
@@ -37,12 +40,13 @@ export function AgentLoopFlow() {
       });
     }, CYCLE_MS);
     return () => clearInterval(t);
-  }, []);
+  }, [live]);
 
   const step = LOOP[active];
 
   return (
     <CardLoopShadow>
+      <div ref={liveRef}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground/45">
           The agent loop
@@ -129,6 +133,7 @@ export function AgentLoopFlow() {
       <p className="mt-3 text-center text-[12px] font-medium text-foreground/45">
         The loop closes — Explain&apos;s findings become the next Observe.
       </p>
+      </div>
     </CardLoopShadow>
   );
 }

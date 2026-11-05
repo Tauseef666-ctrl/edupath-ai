@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { motion } from "motion/react";
 import {
   ArrowRight,
   GitFork,
@@ -11,7 +12,7 @@ import {
   CheckCircle2,
   ClipboardCheck,
 } from "lucide-react";
-import { Card, Badge, ProgressBar, EmptyState, Button, cx } from "@/components/ui";
+import { Card, Badge, ProgressBar, EmptyState, Button, AnimatedNumber, cx } from "@/components/ui";
 import { useJourney } from "@/lib/store";
 import { completionOf, firstIncomplete, planSummary } from "@/lib/agents/planning";
 import { AgentActivity } from "@/components/agent-activity";
@@ -100,45 +101,56 @@ export default function DashboardPage() {
       ) : null}
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Card className="p-5">
-          <div className="flex items-center gap-2 text-[12px] font-medium text-foreground/50">
-            <Target className="h-3.5 w-3.5" /> Target role
-          </div>
-          <p className="mt-2 text-[15px] font-bold leading-tight">{role?.label ?? profile.targetRole}</p>
-          <p className="mt-1 text-[12px] text-foreground/45">{profile.deadline ? `Target: ${new Date(profile.deadline).toLocaleDateString()}` : "Open-ended journey"}</p>
-        </Card>
-        <Card className="p-5">
-          <div className="flex items-center justify-between">
+        {[
+          <Card key="role" className="surface-hover p-5">
             <div className="flex items-center gap-2 text-[12px] font-medium text-foreground/50">
-              <TrendingUp className="h-3.5 w-3.5" /> Journey progress
+              <Target className="h-3.5 w-3.5" /> Target role
             </div>
-            <span className="text-[18px] font-bold">{progress}%</span>
-          </div>
-          <ProgressBar value={progress} tone={progress >= 50 ? "emerald" : "accent"} className="mt-3" />
-          <p className="mt-2 text-[12px] text-foreground/45">
-            {plan.tasks.length} tasks ·{" "}
-            {plan.tasks.length > 0 ? Math.max(...plan.tasks.map((t) => t.week)) : 0} weeks projected
-          </p>
-        </Card>
-        <Card className="p-5">
-          <div className="flex items-center gap-2 text-[12px] font-medium text-foreground/50">
-            <CheckCircle2 className="h-3.5 w-3.5" /> Requirements met
-          </div>
-          <p className="mt-2 text-[26px] font-bold text-emerald-500">{met.length}</p>
-          <p className="mt-1 flex gap-1.5 text-[12px] text-foreground/45">
-            of {skillGaps.length} skills at required level
-          </p>
-        </Card>
-        <Card className="p-5">
-          <div className="flex items-center gap-2 text-[12px] font-medium text-foreground/50">
-            <GitFork className="h-3.5 w-3.5" /> Open gaps
-          </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <p className="text-[26px] font-bold">{gapped.length}</p>
-            {critical > 0 ? <Badge tone="rose">{critical} critical</Badge> : null}
-          </div>
-          <p className="mt-1 text-[12px] text-foreground/45">{inProgress} skills in progress</p>
-        </Card>
+            <p className="mt-2 text-[15px] font-bold leading-tight">{role?.label ?? profile.targetRole}</p>
+            <p className="mt-1 text-[12px] text-foreground/45">{profile.deadline ? `Target: ${new Date(profile.deadline).toLocaleDateString()}` : "Open-ended journey"}</p>
+          </Card>,
+          <Card key="progress" className="surface-hover p-5">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2 text-[12px] font-medium text-foreground/50">
+                <TrendingUp className="h-3.5 w-3.5" /> Journey progress
+              </div>
+              <span className="text-[18px] font-bold"><AnimatedNumber value={progress} />%</span>
+            </div>
+            <ProgressBar value={progress} tone={progress >= 50 ? "emerald" : "accent"} className="mt-3" />
+            <p className="mt-2 text-[12px] text-foreground/45">
+              {plan.tasks.length} tasks ·{" "}
+              {plan.tasks.length > 0 ? Math.max(...plan.tasks.map((t) => t.week)) : 0} weeks projected
+            </p>
+          </Card>,
+          <Card key="met" className="surface-hover p-5">
+            <div className="flex items-center gap-2 text-[12px] font-medium text-foreground/50">
+              <CheckCircle2 className="h-3.5 w-3.5" /> Requirements met
+            </div>
+            <p className="mt-2 text-[26px] font-bold text-emerald-500"><AnimatedNumber value={met.length} /></p>
+            <p className="mt-1 flex gap-1.5 text-[12px] text-foreground/45">
+              of {skillGaps.length} skills at required level
+            </p>
+          </Card>,
+          <Card key="gaps" className="surface-hover p-5">
+            <div className="flex items-center gap-2 text-[12px] font-medium text-foreground/50">
+              <GitFork className="h-3.5 w-3.5" /> Open gaps
+            </div>
+            <div className="mt-2 flex items-baseline gap-2">
+              <p className="text-[26px] font-bold"><AnimatedNumber value={gapped.length} /></p>
+              {critical > 0 ? <Badge tone="rose">{critical} critical</Badge> : null}
+            </div>
+            <p className="mt-1 text-[12px] text-foreground/45">{inProgress} skills in progress</p>
+          </Card>,
+        ].map((card, i) => (
+          <motion.div
+            key={i}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1], delay: i * 0.06 }}
+          >
+            {card}
+          </motion.div>
+        ))}
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[1fr_360px]">

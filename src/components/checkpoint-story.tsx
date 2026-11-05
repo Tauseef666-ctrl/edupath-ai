@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { ClipboardCheck } from "lucide-react";
-import { cx } from "@/components/ui";
+import { cx, useLiveInView } from "@/components/ui";
 
 const BEFORE = ["Statistics", "Machine Learning", "Model Evaluation", "Project"];
 
@@ -52,14 +52,17 @@ function List({ items }: { items: PathNode[] }) {
 
 export function CheckpointStory() {
   const [adapted, setAdapted] = useState(false);
+  const liveRef = useRef<HTMLDivElement>(null);
+  const live = useLiveInView(liveRef, 40);
 
   useEffect(() => {
+    if (!live) return;
     const t = setInterval(() => setAdapted((a) => !a), 4600);
     return () => clearInterval(t);
-  }, []);
+  }, [live]);
 
   return (
-    <div className="card-surface relative overflow-hidden rounded-3xl">
+    <div ref={liveRef} className="card-surface relative overflow-hidden rounded-3xl">
       <div className="pointer-events-none absolute right-0 top-0 h-36 w-36 rounded-full bg-violet-500/10 blur-3xl" />
       <div className="grid relative gap-0 lg:grid-cols-3">
         <div className="border-b border-border p-6 lg:border-b-0 lg:border-r">

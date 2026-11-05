@@ -8,9 +8,11 @@ import {
   type HTMLAttributes,
   type ReactNode,
 } from "react";
-import { motion } from "motion/react";
-import { Loader2 } from "lucide-react";
+import { motion, useSpring, useInView } from "motion/react";
+import { Loader2, Moon, Sun } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { EduMark } from "@/components/brand";
+import { useTheme } from "@/components/theme";
 
 export function cx(...parts: (string | false | null | undefined)[]): string {
   return clsx(parts);
@@ -280,5 +282,79 @@ export function SectionLabel({ children }: { children: ReactNode }) {
       <span className="h-px w-6 bg-border" />
       {children}
     </div>
+  );
+}
+
+export function AnimatedNumber({
+  value,
+  className,
+}: {
+  value: number;
+  className?: string;
+}) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const [display, setDisplay] = useState(0);
+  const spring = useSpring(0, { stiffness: 90, damping: 24 });
+  const inView = useInView(ref, { once: true, margin: "-40px" });
+
+  useEffect(() => {
+    if (inView) spring.set(value);
+  }, [inView, value, spring]);
+
+  useEffect(() => {
+    return spring.on("change", (v) => setDisplay(Math.round(v)));
+  }, [spring]);
+
+  return (
+    <span ref={ref} className={cx("tabular-nums", className)}>
+      {display}
+    </span>
+  );
+}
+
+export function useLiveInView(
+  ref: React.RefObject<Element | null>,
+  marginPx: number = 80
+): boolean {
+  const options = {
+    margin: `-${marginPx}px 0px -${marginPx}px 0px`,
+  } as Parameters<typeof useInView>[1];
+  const inView = useInView(ref, options);
+  const [visible, setVisible] = useState(true);
+
+  useEffect(() => {
+    const onVis = () => setVisible(document.visibilityState === "visible");
+    document.addEventListener("visibilitychange", onVis);
+    return () => document.removeEventListener("visibilitychange", onVis);
+  }, []);
+
+  return inView && visible;
+}
+
+export function ThemeToggle({ className }: { className?: string }) {
+  const { dark, toggle } = useTheme();
+  return (
+    <button
+      onClick={toggle}
+      className={cx(
+        "group inline-flex h-9 w-9 items-center justify-center overflow-hidden rounded-xl border border-border bg-card text-foreground/70 transition-colors hover:bg-muted",
+        className
+      )}
+      aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}
+    >
+      <motion.span
+        key={dark ? "sun" : "moon"}
+        initial={{ rotate: -90, opacity: 0, scale: 0.6 }}
+        animate={{ rotate: 0, opacity: 1, scale: 1 }}
+        transition={{ type: "spring", stiffness: 400, damping: 22 }}
+        aria-hidden
+      >
+        {dark ? (
+          <Sun className="h-4 w-4 group-hover:rotate-45 transition-transform duration-300" />
+        ) : (
+          <Moon className="h-4 w-4 group-hover:-rotate-12 transition-transform duration-300" />
+        )}
+      </motion.span>
+    </button>
   );
 }
