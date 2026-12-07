@@ -13,7 +13,9 @@ function render_report(array $row): string {
 
     $name = e((string)($profile['name'] ?? $row['profile_name'] ?? 'Learner'));
     $role = e((string)($profile['targetRole'] ?? $row['target_role'] ?? 'Target role'));
-    $created = e((string)($row['created_at'] ?? ''));
+    $createdRaw = (string)($row['created_at'] ?? '');
+    $createdTs = strtotime($createdRaw);
+    $created = e($createdTs ? gmdate('j M Y, H:i', $createdTs) . ' UTC' : $createdRaw);
     $version = e((string)($plan['version'] ?? '1'));
     $tasks = is_array($plan['tasks'] ?? null) ? $plan['tasks'] : [];
     $total = count($tasks);

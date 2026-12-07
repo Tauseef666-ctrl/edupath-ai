@@ -27,8 +27,10 @@ if ($method === 'POST') {
     if (!is_array($payload)) respond_error('payload must be an object.', 400);
     $json = json_encode($payload, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
     if ($json === false) respond_error('Unable to encode payload.', 400);
+    if (strlen($json) > 500000) respond_error('payload is too large.', 413);
     $id = make_id('rpt');
     $profile = $payload['profile'] ?? [];
+    if (!is_array($profile)) $profile = [];
     $stmt = db()->prepare('INSERT INTO reports (id,profile_name,target_role,payload,created_at) VALUES (?,?,?,?,?)');
     $stmt->execute([
         $id,

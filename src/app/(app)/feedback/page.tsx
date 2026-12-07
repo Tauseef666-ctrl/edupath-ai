@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { usePathname } from "next/navigation";
 import {
   CheckCircle2,
@@ -57,6 +57,14 @@ export default function FeedbackPage() {
   const [kind, setKind] = useState<Kind>("idea");
   const [message, setMessage] = useState("");
   const [phase, setPhase] = useState<"idle" | "sending" | "sent" | "local" | "offline">("idle");
+  const successRef = useRef<HTMLHeadingElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    if (phase === "sent" || phase === "local" || phase === "offline") {
+      successRef.current?.focus();
+    }
+  }, [phase]);
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -89,6 +97,7 @@ export default function FeedbackPage() {
     setEmail("");
     setKind("idea");
     setPhase("idle");
+    window.setTimeout(() => textareaRef.current?.focus(), 0);
   }
 
   const success = phase === "sent" || phase === "local" || phase === "offline";
@@ -109,18 +118,26 @@ export default function FeedbackPage() {
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
         <Card className="p-5 sm:p-7">
           {success ? (
-            <div className="flex min-h-[360px] flex-col items-center justify-center text-center">
-              <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-500/12 text-emerald-600 dark:text-emerald-300">
+            <div
+              role="status"
+              aria-live="polite"
+              className="flex min-h-[360px] flex-col items-center justify-center text-center"
+            >
+              <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-success-soft text-success">
                 <CheckCircle2 className="h-7 w-7" />
               </span>
-              <h2 className="mt-4 text-[18px] font-semibold">
+              <h2
+                ref={successRef}
+                tabIndex={-1}
+                className="mt-4 text-[18px] font-semibold outline-none"
+              >
                 {phase === "sent"
                   ? "Saved to the feedback inbox."
                   : phase === "offline"
                     ? "Saved on this device — inbox unreachable."
                     : "Saved on this device."}
               </h2>
-              <p className="mt-2 max-w-sm text-[13.5px] leading-relaxed text-foreground/55">
+              <p className="mt-2 max-w-sm text-[13.5px] leading-relaxed text-foreground/60">
                 {phase === "sent"
                   ? "The PHP sidecar stored your note. An admin can review it from the feedback inbox."
                   : phase === "offline"
@@ -134,7 +151,7 @@ export default function FeedbackPage() {
           ) : (
             <form onSubmit={onSubmit} className="space-y-5">
               <div>
-                <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-foreground/45">
+                <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-foreground/60">
                   What kind of note?
                 </p>
                 <div className="mt-2 grid gap-2 sm:grid-cols-2">
@@ -162,7 +179,7 @@ export default function FeedbackPage() {
                         />
                         <span>
                           <span className="block text-[13px] font-semibold">{k.label}</span>
-                          <span className="mt-0.5 block text-[11.5px] leading-snug text-foreground/50">
+                          <span className="mt-0.5 block text-[11.5px] leading-snug text-foreground/60">
                             {k.blurb}
                           </span>
                         </span>
@@ -175,47 +192,54 @@ export default function FeedbackPage() {
               <div className="grid gap-4 sm:grid-cols-2">
                 <label className="block">
                   <span className="mb-1.5 block text-[12px] font-semibold text-foreground/60">
-                    Name <span className="font-normal text-foreground/35">(optional)</span>
+                    Name <span className="font-normal text-foreground/60">(optional)</span>
                   </span>
                   <input
                     value={name}
                     onChange={(e) => setName(e.target.value)}
+                    autoComplete="name"
                     maxLength={120}
                     placeholder="Your name"
-                    className="h-11 w-full rounded-xl border border-border bg-card px-3.5 text-[13.5px] outline-none placeholder:text-foreground/35 focus:border-accent/60 focus:ring-2 focus:ring-accent/15"
+                    className="h-11 w-full rounded-xl border border-border bg-card px-3.5 text-[13.5px] outline-none placeholder:text-foreground/60 focus:border-accent/60 focus:ring-2 focus:ring-accent/15"
                   />
                 </label>
                 <label className="block">
                   <span className="mb-1.5 block text-[12px] font-semibold text-foreground/60">
-                    Email <span className="font-normal text-foreground/35">(optional)</span>
+                    Email <span className="font-normal text-foreground/60">(optional)</span>
                   </span>
                   <input
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     type="email"
+                    autoComplete="email"
                     maxLength={160}
                     placeholder="you@college.edu"
-                    className="h-11 w-full rounded-xl border border-border bg-card px-3.5 text-[13.5px] outline-none placeholder:text-foreground/35 focus:border-accent/60 focus:ring-2 focus:ring-accent/15"
+                    className="h-11 w-full rounded-xl border border-border bg-card px-3.5 text-[13.5px] outline-none placeholder:text-foreground/60 focus:border-accent/60 focus:ring-2 focus:ring-accent/15"
                   />
                 </label>
               </div>
 
               <label className="block">
-                <span className="mb-1.5 block text-[12px] font-semibold text-foreground/60">
-                  Your note
+                <span className="mb-1.5 flex items-baseline justify-between gap-3 text-[12px] font-semibold text-foreground/60">
+                  <span>Your note</span>
+                  <span id="message-count" className="font-normal tabular-nums">
+                    {message.length.toLocaleString()}/3,000
+                  </span>
                 </span>
                 <textarea
+                  ref={textareaRef}
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   maxLength={3000}
                   rows={6}
+                  aria-describedby="message-count"
                   placeholder="What happened, what you expected, or what would help…"
-                  className="w-full resize-y rounded-xl border border-border bg-card px-3.5 py-3 text-[13.5px] leading-relaxed outline-none placeholder:text-foreground/35 focus:border-accent/60 focus:ring-2 focus:ring-accent/15"
+                  className="w-full resize-y rounded-xl border border-border bg-card px-3.5 py-3 text-[13.5px] leading-relaxed outline-none placeholder:text-foreground/60 focus:border-accent/60 focus:ring-2 focus:ring-accent/15"
                 />
               </label>
 
               <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
-                <p className="flex items-center gap-1.5 text-[11.5px] text-foreground/45">
+                <p className="flex items-center gap-1.5 text-[11.5px] text-foreground/60">
                   <ShieldCheck className="h-3.5 w-3.5" />
                   {configured
                     ? "Stored by the PHP feedback service."
@@ -244,7 +268,12 @@ export default function FeedbackPage() {
             <p className="text-[14px] font-semibold">What happens to this note</p>
             <ol className="mt-3 space-y-3">
               {[
-                ["1", "It lands in a small PHP inbox with the page you were on."],
+                [
+                  "1",
+                  configured
+                    ? "It lands in a small PHP inbox with the page you were on. If the inbox is unreachable, it stays in this browser."
+                    : "The inbox is not connected in this build, so the note stays in this browser only.",
+                ],
                 ["2", "The next revision groups notes by pattern — confusion, broken links, or missing evidence."],
                 ["3", "Nothing is shared with other learners or used to change your plan."],
               ].map(([n, text]) => (

@@ -66,13 +66,12 @@ export default function ResourcesPage() {
   );
 
   // A remote catalog may not contain the skill picked from the local library.
-  useEffect(() => {
-    if (skill !== "all" && !allSkills.includes(skill)) setSkill("all");
-  }, [allSkills, skill]);
+  const activeSkill =
+    skill === "all" || allSkills.includes(skill) ? skill : "all";
 
   const filtered = useMemo(() => {
     return resources.filter((r) => {
-      if (skill !== "all" && r.skillId !== skill) return false;
+      if (activeSkill !== "all" && r.skillId !== activeSkill) return false;
       if (difficulty !== "all" && r.difficulty !== difficulty) return false;
       if (type !== "all" && r.type !== type) return false;
       if (duration === "short" && r.durationMinutes > 90) return false;
@@ -80,7 +79,7 @@ export default function ResourcesPage() {
       if (duration === "long" && r.durationMinutes <= 300) return false;
       return true;
     });
-  }, [resources, skill, difficulty, type, duration]);
+  }, [resources, activeSkill, difficulty, type, duration]);
 
   return (
     <div className="space-y-6">
@@ -116,7 +115,7 @@ export default function ResourcesPage() {
           <div>
             <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-foreground/45">Skill</p>
             <select
-              value={skill}
+              value={activeSkill}
               onChange={(e) => setSkill(e.target.value)}
               className="h-9 w-full rounded-lg border border-border bg-card px-2.5 text-[13px] outline-none focus:border-accent/60"
             >

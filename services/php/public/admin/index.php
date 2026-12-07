@@ -6,7 +6,9 @@ require_admin();
 $pdo = db();
 $feedback = $pdo->query('SELECT id,name,email,kind,message,page,created_at FROM feedback ORDER BY created_at DESC LIMIT 100')->fetchAll();
 $reports = $pdo->query('SELECT id,profile_name,target_role,created_at FROM reports ORDER BY created_at DESC LIMIT 100')->fetchAll();
-$resources = $pdo->query('SELECT COUNT(*) FROM resources')->fetchColumn();
+$feedbackCount = (int)$pdo->query('SELECT COUNT(*) FROM feedback')->fetchColumn();
+$reportCount = (int)$pdo->query('SELECT COUNT(*) FROM reports')->fetchColumn();
+$resources = (int)$pdo->query('SELECT COUNT(*) FROM resources')->fetchColumn();
 ?>
 <!doctype html>
 <html lang="en">
@@ -43,9 +45,9 @@ $resources = $pdo->query('SELECT COUNT(*) FROM resources')->fetchColumn();
 </header>
 <main>
   <section class="stats">
-    <div class="stat"><b><?= count($feedback) ?></b><span>feedback entries</span></div>
-    <div class="stat"><b><?= count($reports) ?></b><span>report snapshots</span></div>
-    <div class="stat"><b><?= e((string)$resources) ?></b><span>catalogued resources</span></div>
+    <div class="stat"><b><?= $feedbackCount ?></b><span>feedback entries</span></div>
+    <div class="stat"><b><?= $reportCount ?></b><span>report snapshots</span></div>
+    <div class="stat"><b><?= $resources ?></b><span>catalogued resources</span></div>
   </section>
 
   <h2>Feedback inbox</h2>

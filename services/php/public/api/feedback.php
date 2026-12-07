@@ -9,12 +9,16 @@ if (strlen($message) < 5) respond_error('Please write at least 5 characters.', 4
 $kind = clean_string($body['kind'] ?? 'general', 40);
 $allowed = ['bug', 'idea', 'mentor', 'general'];
 if (!in_array($kind, $allowed, true)) $kind = 'general';
+$email = clean_string($body['email'] ?? '', 160);
+if ($email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+    respond_error('Please enter a valid email address.', 400);
+}
 $id = make_id('fb');
 $stmt = db()->prepare('INSERT INTO feedback (id,name,email,kind,message,page,created_at) VALUES (?,?,?,?,?,?,?)');
 $stmt->execute([
     $id,
     clean_string($body['name'] ?? '', 120),
-    clean_string($body['email'] ?? '', 160),
+    $email,
     $kind,
     $message,
     clean_string($body['page'] ?? '', 200),
