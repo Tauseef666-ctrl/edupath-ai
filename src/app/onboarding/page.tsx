@@ -768,7 +768,7 @@ function toggleSkill(id: string) {
                         <Check className="ml-auto h-4 w-4 flex-none text-emerald-500" />
                       ) : current ? (
                         <motion.span
-                          className="ml-auto h-2 w-2 flex-none rounded-full bg-accent dot-ring"
+                          className="ml-auto h-2 w-2 flex-none rounded-full bg-accent"
                           animate={{ opacity: [0.4, 1, 0.4] }}
                           transition={{ repeat: Infinity, duration: 1.2 }}
                         />

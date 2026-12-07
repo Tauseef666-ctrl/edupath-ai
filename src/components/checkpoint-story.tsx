@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { ClipboardCheck } from "lucide-react";
 import { cx, useLiveInView } from "@/components/ui";
 
 const BEFORE = ["Statistics", "Machine Learning", "Model Evaluation", "Project"];
@@ -11,42 +10,38 @@ type PathNode = { label: string; inserted?: boolean };
 
 const AFTER: PathNode[] = [
   { label: "Statistics" },
-  { label: "Probability Reinforcement", inserted: true },
+  { label: "Probability reinforcement", inserted: true },
   { label: "Distributions", inserted: true },
-  { label: "Statistics Re-assessment", inserted: true },
+  { label: "Statistics re-assessment", inserted: true },
   { label: "Machine Learning" },
 ];
 
-function List({ items }: { items: PathNode[] }) {
+function PathList({ items }: { items: PathNode[] }) {
   return (
-    <div className="space-y-2.5">
+    <ol className="space-y-2">
       {items.map((n, i) => (
-        <div key={n.label} className="flex items-center gap-2.5">
-          <motion.span
-            initial={n.inserted ? { opacity: 0, scale: 0.7, x: 8 } : false}
-            animate={n.inserted ? { opacity: 1, scale: 1, x: 0 } : undefined}
-            transition={{ type: "spring", stiffness: 280, damping: 18, delay: i * 0.18 }}
-            className={cx(
-              "relative rounded-lg px-2.5 py-1.5 text-[12.5px] font-semibold ring-1",
-              n.inserted
-                ? "bg-violet-500/12 text-violet-600 ring-violet-500/35 dark:text-violet-300"
-                : "bg-muted text-foreground/75 ring-border"
-            )}
-          >
-            {n.inserted ? (
-              <motion.span
-                aria-hidden
-                className="absolute -inset-1 rounded-lg border border-violet-500/40"
-                animate={{ opacity: [0.2, 0.9, 0.2] }}
-                transition={{ repeat: Infinity, duration: 2, delay: i * 0.3 }}
-              />
-            ) : null}
-            {n.label}
-          </motion.span>
-          {i < items.length - 1 ? <span className="text-foreground/25">↓</span> : null}
-        </div>
+        <li key={n.label} className="flex items-start gap-3">
+          <span className="mt-2 flex w-4 shrink-0 justify-center" aria-hidden>
+            <span className={cx("h-1.5 w-1.5 rounded-full", n.inserted ? "bg-accent" : "bg-foreground/25")} />
+          </span>
+          <div className="min-w-0 flex-1">
+            <motion.p
+              initial={n.inserted ? { opacity: 0, x: 6 } : false}
+              animate={n.inserted ? { opacity: 1, x: 0 } : undefined}
+              transition={{ duration: 0.22, delay: i * 0.08 }}
+              className={cx(
+                "text-[13px] leading-6",
+                n.inserted ? "font-medium text-foreground" : "text-foreground/72"
+              )}
+            >
+              {n.label}
+              {n.inserted ? <span className="ml-2 text-[11px] font-medium text-accent">added</span> : null}
+            </motion.p>
+            {i < items.length - 1 ? <div className="ml-[2px] mt-2 h-3 w-px bg-border" aria-hidden /> : null}
+          </div>
+        </li>
       ))}
-    </div>
+    </ol>
   );
 }
 
@@ -62,112 +57,91 @@ export function CheckpointStory() {
   }, [live]);
 
   return (
-    <div ref={liveRef} className="card-surface relative overflow-hidden rounded-3xl">
-      <div className="pointer-events-none absolute right-0 top-0 h-36 w-36 rounded-full bg-violet-500/10 blur-3xl" />
-      <div className="grid relative gap-0 lg:grid-cols-3">
-        <div className="border-b border-border p-6 lg:border-b-0 lg:border-r">
-          <div className="mb-4 flex items-center justify-between">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground/45">
-              {adapted ? "The journey adapts" : "The current journey"}
+    <div ref={liveRef} className="overflow-hidden rounded-2xl border border-border bg-card">
+      <div className="grid gap-px bg-border lg:grid-cols-[minmax(0,1fr)_280px_minmax(0,1fr)]">
+        <div className="bg-card p-6">
+          <div className="mb-5 flex items-center justify-between gap-3">
+            <p className="text-[12px] font-medium text-foreground/55">
+              {adapted ? "After adaptation" : "Current roadmap"}
             </p>
-            <span className="text-[11px] font-semibold text-foreground/40">
-              v{adapted ? 2 : 1}
-            </span>
+            <span className="text-[11px] tabular-nums text-foreground/40">v{adapted ? 2 : 1}</span>
           </div>
           <AnimatePresence mode="wait">
             <motion.div
               key={adapted ? "adapted" : "before"}
-              initial={{ opacity: 0, x: adapted ? 12 : -12 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: adapted ? -12 : 12 }}
-              transition={{ duration: 0.3 }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
             >
               {adapted ? (
-                <List items={AFTER} />
+                <PathList items={AFTER} />
               ) : (
-                <div className="space-y-2.5">
-                  {BEFORE.map((s, i) => (
-                    <div key={s} className="flex items-center gap-2.5">
-                      <span className="rounded-lg bg-muted px-2.5 py-1.5 text-[12.5px] font-semibold text-foreground/75 ring-1 ring-border">
-                        {s}
-                      </span>
-                      {i < BEFORE.length - 1 ? (
-                        <span className="text-foreground/25">↓</span>
-                      ) : null}
-                    </div>
-                  ))}
-                </div>
+                <PathList items={BEFORE.map((label) => ({ label }))} />
               )}
             </motion.div>
           </AnimatePresence>
         </div>
 
-        <div className="flex flex-col items-center justify-center gap-2 border-b border-border bg-rose-500/[0.05] p-6 lg:border-b-0">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-rose-500/12 text-rose-500">
-            <ClipboardCheck className="h-5 w-5" />
-          </span>
-          <p className="text-[13px] font-semibold text-foreground/80">Statistics Checkpoint</p>
-          <div className="flex items-end gap-1">
-            <motion.p
-              key={adapted ? "low" : "ok"}
-              initial={{ scale: adapted ? 1.08 : 0.9, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ type: "spring", stiffness: 260, damping: 16 }}
-              className="text-4xl font-bold text-rose-500"
-            >
-              48%
-            </motion.p>
+        <div className="flex flex-col justify-center bg-muted/35 p-6">
+          <p className="text-[12px] font-medium text-foreground/55">Checkpoint evidence</p>
+          <p className="mt-4 text-[15px] font-semibold tracking-tight text-foreground">Statistics checkpoint</p>
+          <div className="mt-4 flex items-baseline gap-2">
+            <span className="text-4xl font-semibold tracking-tight tabular-nums text-danger">48%</span>
+            <span className="text-[13px] text-foreground/45">score</span>
           </div>
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={adapted ? "weak" : "await"}
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.25 }}
-              className="text-center"
-            >
-              <p className="text-[12px] text-foreground/60">weak concepts detected:</p>
-              <p className="text-[12px] font-semibold text-rose-500">
-                Probability · Distributions
-              </p>
-            </motion.div>
-          </AnimatePresence>
-          <motion.span
-            className="mt-1 rounded-full bg-accent-soft px-2.5 py-1 text-[10.5px] font-semibold text-accent"
-            animate={{ scale: [1, 1.04, 1] }}
-            transition={{ repeat: Infinity, duration: 2 }}
-          >
-            Evaluation Agent: below threshold
-          </motion.span>
-        </div>
-
-        <div className="bg-accent-soft/40 p-6">
-          <div className="mb-4 flex items-center justify-between">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-accent">
-              {adapted ? "After EduPath adapts" : "Preview — what EduPath would do"}
+          <div className="mt-5 space-y-2 border-t border-border pt-4">
+            <p className="text-[12px] text-foreground/55">Weak concepts</p>
+            <p className="text-[13px] font-medium text-foreground">Probability, distributions</p>
+            <p className="text-[12px] leading-5 text-foreground/50">
+              Below the mastery threshold. The next step should reinforce foundations before ML.
             </p>
           </div>
-          {adapted ? <List items={AFTER} /> : <Preview />}
+        </div>
+
+        <div className="bg-accent-soft/35 p-6">
+          <p className="text-[12px] font-medium text-accent">What EduPath does</p>
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={adapted ? "after" : "preview"}
+              initial={{ opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.2 }}
+              className="mt-5"
+            >
+              {adapted ? (
+                <div className="space-y-4">
+                  <p className="text-[14px] leading-7 text-foreground/72">
+                    The Evaluation Agent flags the weak concepts. The Planning Agent inserts
+                    reinforcement and a re-assessment before the learner moves to Machine Learning.
+                  </p>
+                  <div className="rounded-xl border border-accent/20 bg-background/70 px-4 py-3">
+                    <p className="text-[12px] font-medium text-foreground">Reason shown to learner</p>
+                    <p className="mt-1 text-[12px] leading-5 text-foreground/58">
+                      “Probability and distributions scored below threshold, so the roadmap adds
+                      practice before advancing.”
+                    </p>
+                  </div>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  <p className="text-[14px] leading-7 text-foreground/72">
+                    When evidence is weak, EduPath does not just record a low score. It proposes a
+                    new next step and explains the reason.
+                  </p>
+                  <div className="rounded-xl border border-border bg-background/70 px-4 py-3">
+                    <p className="text-[12px] font-medium text-foreground">Waiting for evaluation</p>
+                    <p className="mt-1 text-[12px] leading-5 text-foreground/55">
+                      The adapted roadmap will appear here.
+                    </p>
+                  </div>
+                </div>
+              )}
+            </motion.div>
+          </AnimatePresence>
         </div>
       </div>
-    </div>
-  );
-}
-
-function Preview() {
-  return (
-    <div className="flex h-full min-h-[120px] flex-col items-center justify-center gap-2 text-center">
-      <motion.span
-        className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent-soft text-accent"
-        animate={{ opacity: [0.5, 1, 0.5] }}
-        transition={{ repeat: Infinity, duration: 1.8 }}
-      >
-        <ClipboardCheck className="h-4 w-4" />
-      </motion.span>
-      <p className="text-[12.5px] font-medium text-foreground/55">
-        On weak evidence, EduPath inserts reinforcement — explained.
-      </p>
     </div>
   );
 }

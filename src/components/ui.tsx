@@ -226,24 +226,12 @@ export function Logo({
   const text = size === "lg" ? "text-xl" : size === "sm" ? "text-sm" : "text-base";
   return (
     <Link href={href} className="group flex items-center gap-2.5">
-      <span className="relative inline-flex">
-        <motion.span
-          aria-hidden
-          animate={{ scale: [1, 1.2, 1], opacity: [0.55, 0.18, 0.55] }}
-          transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute inset-0 rounded-2xl bg-gradient-to-br from-indigo-500/60 to-violet-500/60 blur-md"
-        />
-        <EduMark
-          size={mark}
-          className="shadow-lg shadow-indigo-600/25 ring-1 ring-white/20 transition-transform duration-300 group-hover:scale-110"
-        />
-      </span>
-      <span className={cx("font-semibold tracking-tight", text)}>
-        EduPath
-        <span className="bg-gradient-to-r from-accent to-violet-500 bg-clip-text text-transparent">
-          {" "}
-          AI
-        </span>
+      <EduMark
+        size={mark}
+        className="shadow-sm shadow-indigo-600/15 ring-1 ring-white/15 transition-transform duration-200 group-hover:scale-[1.03]"
+      />
+      <span className={cx("font-semibold tracking-tight text-foreground", text)}>
+        EduPath <span className="text-accent">AI</span>
       </span>
     </Link>
   );
@@ -278,10 +266,7 @@ export function EmptyState({
 
 export function SectionLabel({ children }: { children: ReactNode }) {
   return (
-    <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-foreground/45">
-      <span className="h-px w-6 bg-border" />
-      {children}
-    </div>
+    <p className="text-[13px] font-medium text-accent">{children}</p>
   );
 }
 

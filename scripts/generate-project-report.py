@@ -367,7 +367,7 @@ def screenshot_caption(name: str) -> str:
         ("assessment", "Statistics Checkpoint — concept-level assessment"),
         ("profile", "Profile — learner evidence, projects, and preferences"),
         ("change", "Adaptive update — before/after path and Accept/Reject control"),
-        ("progress", "Progress — report export and assessment history"),
+        ("progress", "Progress — printable report and assessment history"),
         ("resource", "Resource library — curated, filterable material"),
         ("feedback", "Feedback — a small PHP-backed inbox"),
         ("ask", "Ask EduPath — grounded answers from live learner state"),
