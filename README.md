@@ -1,159 +1,140 @@
-# EduPath AI — Adaptive Learning Agent
+<p align="center">
+  <img src="public/brand/edupath-wordmark.svg" alt="EduPath AI" width="300" />
+</p>
 
-**Your learning path should adapt to you.**
+<p align="center">
+  <strong>Your learning path should adapt to you.</strong>
+</p>
 
-EduPath AI is an adaptive, agentic learning platform. It observes what you already
-know, reasons about the gap to a target role, builds a personalized journey,
-**evaluates your assessments for evidence**, and then **changes your roadmap when
-the evidence says you need something different** — always explaining *why*, and
-never acting without your control.
+<p align="center">
+  <a href="https://edupath-ai-alpha.vercel.app"><img alt="Live demo" src="https://img.shields.io/badge/live-demo-059669?style=flat-square" /></a>
+  <a href="https://github.com/Tauseef666-ctrl/edupath-ai/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Tauseef666-ctrl/edupath-ai/actions/workflows/ci.yml/badge.svg" /></a>
+  <img alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-000000?style=flat-square&logo=nextdotjs" />
+  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript&logoColor=white" />
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-059669?style=flat-square" /></a>
+</p>
 
-Built for the **Agentic AI Hackathon 2026**. This is a real, runnable application —
-not a mockup.
+<p align="center">
+  An adaptive, explainable learning platform. EduPath observes what you already know,
+  builds a personalised roadmap, evaluates real assessment evidence, and changes the
+  plan when the evidence demands it — always showing <em>why</em>, and never without
+  your control.
+</p>
+
+<p align="center">
+  <a href="https://edupath-ai-alpha.vercel.app"><strong>Try the live demo →</strong></a>
+</p>
+
+![EduPath AI — adaptive learning agent](public/brand/og-image.png)
 
 ---
 
-## Problem
+## Why EduPath
 
-Generic course platforms and AI chatbots hand you a one-size-fits-all static plan:
+Most course platforms and AI chatbots give everyone the same static plan. They never
+check what you actually know, they treat a weak foundation the same as a strong one,
+and when you struggle they tell you to try again instead of changing direction.
 
-- they never check what you actually know
-- they treat a weak foundation the same as a strong one
-- when you struggle, they just tell you to "try again" instead of changing direction
-- the plan never explains *why* it looks the way it does
-
-Result: learners burn weeks on material they don't need, or get stuck at a
-prerequisite wall with no idea why.
-
-## Solution
-
-EduPath is **evidence-driven and adaptive**. It doesn't just generate a plan — it
-runs a continuous, explainable loop:
+EduPath is **evidence-driven**. It runs a continuous loop:
 
 > **Observe → Reason → Act → Evaluate → Adapt → Explain**
 
-1. **Observe** — onboarding builds a learner profile: current skills with
-   *confidence/evidence*, projects, certifications, weekly hours, target role.
-2. **Reason** — a Skill-Gap Agent compares your profile to the target role's
-   requirements, computes per-skill gaps, and prioritizes them by importance,
-   prerequisites, and dependency ordering (e.g. *Statistics → Probability →
-   Machine Learning*).
-3. **Act** — Resource + Planning Agents turn gaps into a week-by-week roadmap
-   with objectives, practice, difficulty, and matched resources.
-4. **Evaluate** — you take a real assessment; an Evaluation Agent scores
-   performance, breaks it down per concept, and flags weak concepts.
-5. **Adapt** — if performance is below threshold, the Adaptive Agent proposes an
-   updated roadmap (inserting reinforcement before it derails you), with the
-   reason and evidence shown. It never forces the change — **you accept or reject**.
-6. **Explain** — every change is explained from stored evaluation data, and you
-   can ask *"Why did my roadmap change?"* to see the exact evidence and decision.
+1. **Observe** — build a learner profile with skills, confidence, projects, and goals.
+2. **Reason** — compare the profile with the target role and compute prioritised gaps.
+3. **Act** — turn gaps into a week-by-week roadmap with matched resources.
+4. **Evaluate** — score a real assessment and detect weak concepts per skill.
+5. **Adapt** — propose a revised roadmap when the evidence calls for it.
+6. **Explain** — show the reason and evidence behind every change.
 
-**The centerpiece demo:** Learner *Alex* targets *Machine Learning Engineer*, takes
-the Statistics Checkpoint, scores **48%** — the Evaluation Agent detects weakness in
-*Probability* and *Probability Distributions* — so the agent proposes inserting a
-reinforcement stage before Machine Learning. The roadmap visibly changes and the
-reason is fully explained. The whole thing runs from the UI.
+The learner always keeps the final decision: proposed changes are **accepted or rejected**.
 
-## Why EduPath is agentic
+## The demo in 60 seconds
 
-EduPath is not a chatbot that happens to return study tips. It is a working
-**multi-agent system** with distinct responsibilities coordinated by an
-**Orchestrator**:
+1. Open the [live demo](https://edupath-ai-alpha.vercel.app) and choose
+   **Explore as demo learner “Alex”**.
+2. Alex targets **Machine Learning Engineer**; the dashboard shows the skill gaps.
+3. Open the **Roadmap** — the journey starts at *Statistics*.
+4. Take the **Statistics Checkpoint**. The demo answer key scores **48%**.
+5. The Evaluation Agent flags weak *Probability* concepts.
+6. Review the proposed update: reinforcement is inserted **before Machine Learning**.
+7. **Accept** the change and watch the roadmap adapt.
+8. Ask **“Why did my roadmap change?”** in *Ask EduPath* for the full evidence trail.
 
-```
-Observe      Profile Agent      builds the learner profile + evidence confidence
-Reason       Skill-Gap Agent    computes gaps, priorities, dependency order
-Act          Resource Agent     selects difficulty-matched resources
-             Planning Agent     packs weeks, orders tasks topologically
-Evaluate     Evaluation Agent   scores assessments, detects weak concepts
-Adapt        Adaptive Agent     proposes replanning when evidence demands it
-             Replanning Agent   re-resolves resources and re-packs the journey
-Explain      Ask Agent          answers "why" from live learner state
-```
-
-Each agent has one clear responsibility; critical calculations stay deterministic
-so the demo works offline and nothing is faked. The loop models the agentic
-cycle **Observe → Reason → Act → Evaluate → Adapt → Explain**.
+Everything runs locally and deterministically — no keys, no external services.
 
 ## Features
 
-- 🎯 **Onboarding** — collects profile, target role, skills, projects,
-  certifications, weekly hours, preferences (or auto-fill the demo learner *Alex*).
-- 🧭 **Skill-gap analysis** — table of `Skill | Current | Required | Gap | Priority`
-  with dependency ordering and per-skill "why it matters".
-- 🗺️ **Personalized roadmap** — week-by-week journey ordered by prerequisites with
-  objectives, practice, difficulty, and linked resources.
-- 📝 **Adaptive assessment** — realistic checkpoint assessment (the Statistics demo
-  scoring 48%) with per-concept analysis and weakness detection, plus an agent
-  evaluation reveal between submit and results.
-- 🔁 **Evaluation agent** — scores evidence, identifies weak concepts, and states
-  whether reinforcement is required.
-- 🧩 **Adaptive replanning** — the visual centerpiece: a *before/after* journey
-  diff that highlights inserted reinforcement nodes, with reason + evidence and
-  **Accept / Reject** learner control.
-- 💡 **Adaptive update card** — the dashboard explains exactly what the agents
-  found, which modules were inserted, and why, with a review CTA.
-- 💬 **Ask EduPath** — grounded Q&A (`"Why did my roadmap change?"`, `"What should I
-  learn this week?"`, `"What is my biggest skill gap?"`) answered from your real state.
-- 📚 **Resource library** — curated resources (courses, docs, practice, projects,
-  videos) with type, difficulty, duration, and description; can sync from the
-  optional PHP catalog.
-- 📄 **Printable progress report** — save a snapshot of the learner's profile,
-  gaps, roadmap, assessments, and plan changes; the PHP sidecar returns a
-  printable report, with browser printing as the fallback.
-- 💌 **Feedback** — in-app feedback (bug, idea, mentor request, general) stored in
-  the PHP inbox when connected, or in this browser only when it isn't.
-- 🤖 **Agent activity** — a live timeline of each agent's work: what it did, when,
-  and what it decided.
-- 🎨 **Brand identity suite** — generated mark/wordmark SVGs, app icon set, and a
-  1200×630 OG image via `scripts/generate-assets.mjs` (uses the bundled `sharp`).
+| Area | What it does |
+| --- | --- |
+| **Agentic pipeline** | Eight single-responsibility agents coordinated by an orchestrator: profile, skill gap, resource, planning, evaluation, adaptive, replanning, and ask. |
+| **Skill-gap analysis** | Per-skill `Current / Required / Gap / Priority`, dependency ordering, and a plain-language reason for each gap. |
+| **Personalised roadmap** | Week-by-week plan ordered by prerequisites, with objectives, practice, difficulty, and verified resources. |
+| **Evidence-based assessment** | Concept-level scoring, weak-concept detection, and an agent evaluation reveal before results. |
+| **Adaptive replanning** | A before/after journey diff showing inserted reinforcement, the supporting evidence, and Accept/Reject control. |
+| **Explainable answers** | *Ask EduPath* answers “why” questions from live learner state, with citations to the actual evidence. |
+| **Resource library** | Curated courses, docs, practice, projects, and videos with difficulty and duration filters. |
+| **Progress report** | Printable snapshot of gaps, evidence, and adaptive changes; optional server-rendered report via the PHP sidecar. |
+| **Feedback inbox** | In-app feedback that is stored in the PHP inbox when connected, or in the browser when it is not. |
+| **Accessible by default** | Keyboard navigation, visible focus states, reduced-motion support, mobile layouts, and semantic landmarks. |
+
+## Architecture
+
+The Next.js app owns the UI and learner state. The agent layer is deterministic and
+lives entirely in TypeScript under `src/lib/agents/`. The PHP sidecar is optional and
+only adds server-side persistence.
+
+```mermaid
+flowchart LR
+  P[Profile] --> G[Skill gaps]
+  G --> R[Roadmap]
+  R --> A[Assessment]
+  A --> E[Evaluation]
+  E -->|weak concepts| D[Adaptive proposal]
+  D -->|accept| R
+  D -->|reject| R
+  E --> Q[Explain / Ask]
+  U[Next.js UI] -. optional .-> S[PHP 8 + SQLite sidecar]
+```
+
+| Agent | Responsibility |
+| --- | --- |
+| Orchestrator | Coordinates the pipeline and records the activity timeline. |
+| Profile | Builds the learner profile and evidence confidence. |
+| Skill Gap | Computes gaps, priorities, and dependency order. |
+| Resource | Selects difficulty-matched, verified resources. |
+| Planning | Packs the roadmap into weeks and orders tasks topologically. |
+| Evaluation | Scores assessments and detects weak concepts. |
+| Adaptive | Proposes replanning when the evidence requires it. |
+| Replanning | Re-resolves resources and re-packs the journey. |
+| Ask | Answers questions from live learner state. |
 
 ## Tech stack
 
-- [Next.js](https://nextjs.org/) (App Router) + React 19 + TypeScript
-- [Tailwind CSS v4](https://tailwindcss.com/) — modern, responsive, dark-mode aware
-- [motion](https://motion.dev/) (`motion/react`) — smooth adaptive transitions
-- [lucide-react](https://lucide.dev/) — clean icon set
-- Deterministic agent engine in `src/lib/agents/*` — no network, no secrets, works offline
-- Optional PHP 8 sidecar in `services/php/` — report snapshots, feedback inbox, and a SQLite-backed resource catalog
+- **Next.js 16** (App Router) · **React 19** · **TypeScript**
+- **Tailwind CSS v4** with a token-based design system and dark mode
+- **Motion** for purposeful transitions (with reduced-motion fallbacks)
+- **Lucide** icons
+- **PHP 8 + SQLite** — optional sidecar for reports, feedback, and the remote catalog
+- No database or API keys are required for the core experience
 
-## Project structure
+## Getting started
 
-```
-src/
-  app/                  routing: /, /onboarding, /dashboard, /gaps, /roadmap,
-                        /assessment, /progress, /resources, /feedback, /ask, /profile
-  components/           UI kit (ui.tsx, shell, roadmap, gap-ui, agent-activity…)
-  lib/
-    agents/             profile · skillgap · resource · planning · evaluation
-                        adaptive · resume
-    orchestrator.ts     coordinates the agent pipeline
-    store.tsx           learner state (journey) + persistence (localStorage)
-    ask.ts              grounded assistant over live learner state
-    data/               roles, resources, assessments, demo seed
-    types.ts            shared domain types
-services/php/           optional PHP sidecar: reports, feedback, resource catalog
-docs/                   report PDF, generated screenshots, and docs index
-```
-
-## Local setup
+Requirements: **Node.js ≥ 20.9** and npm.
 
 ```bash
-# 1. Install dependencies
+git clone https://github.com/Tauseef666-ctrl/edupath-ai.git
+cd edupath-ai
 npm install
-
-# 2. Run the dev server
 npm run dev
 ```
 
-Open <http://localhost:3000>. From the landing page click **Build My Learning Path**
-(or **Explore as demo learner “Alex”**) to start onboarding.
+Open <http://localhost:3000>, then choose **Build My Learning Path** or
+**Explore as demo learner “Alex”**.
 
 ### Optional PHP sidecar
 
-The app works completely without PHP — every feature falls back to local data
-and browser storage. To enable server-side report snapshots (a printable report
-from **Progress**), the feedback inbox, and the SQLite resource catalog:
+The app works fully without PHP. To enable server-side report snapshots, the shared
+feedback inbox, and the SQLite resource catalog:
 
 ```bash
 # terminal 1 — start the sidecar on http://localhost:8080
@@ -163,137 +144,113 @@ npm run php
 NEXT_PUBLIC_PHP_API_URL=http://localhost:8080 npm run dev
 ```
 
-Or add `NEXT_PUBLIC_PHP_API_URL=http://localhost:8080` to `.env.local` and run
-`npm run dev`. The sidecar serves `/api/health.php`, `/api/report.php`,
-`/api/feedback.php`, `/api/resources.php`, and `/admin/index.php`; see
-`services/php/README.md` for endpoint details.
+Or add `NEXT_PUBLIC_PHP_API_URL=http://localhost:8080` to `.env.local`. The sidecar
+serves `/api/health.php`, `/api/report.php`, `/api/feedback.php`,
+`/api/resources.php`, and a basic-auth admin inbox at `/admin/index.php`. See
+[`services/php/README.md`](services/php/README.md) for deployment and endpoint details.
 
-If `NEXT_PUBLIC_PHP_API_URL` is unset or unreachable, the Next.js app stays fully
-usable: resource sync falls back to local data, feedback is kept as a browser-only
-note, and **Progress** still offers browser printing as a report fallback.
+Without the sidecar, resource sync falls back to bundled data, feedback stays in the
+browser, and **Progress** offers browser printing as the report fallback.
 
-Set `EDUPATH_ALLOWED_ORIGINS` when the PHP service is used from a non-loopback
-host. Loopback origins (`localhost` / `127.0.0.1` / `[::1]`) are allowed on any
-port automatically, so `http://localhost:3200` works out of the box. Set
-`EDUPATH_ADMIN_USER` / `EDUPATH_ADMIN_PASS` before using `/admin/index.php`.
-These `EDUPATH_*` variables are read by the **PHP process**, not by Next.js. Data
-lives in `services/php/data/edupath.sqlite` (gitignored).
+## Project structure
 
-### Validation
-
-```bash
-npm run lint        # ESLint
-npm run typecheck   # tsc --noEmit
-npm run build       # production build
-php -l services/php/src/bootstrap.php   # optional PHP syntax checks
+```text
+src/
+  app/                    routes: /, /onboarding, /dashboard, /gaps, /roadmap,
+                          /assessment, /progress, /resources, /feedback, /ask, /profile
+  components/             UI kit, app shell, roadmap, gap views, agent activity
+  lib/
+    agents/               profile · skillgap · resource · planning · evaluation
+                          adaptive · replanning · ask
+    orchestrator.ts       coordinates the agent pipeline
+    store.tsx             learner state + persistence
+    ask.ts                grounded assistant over live learner state
+    data/                 roles, resources, assessments, demo seed
+    types.ts              shared domain types
+services/php/             optional PHP 8 + SQLite sidecar
+public/brand/             logo, mark, wordmark, and social image
+scripts/generate-assets.mjs
 ```
 
-### Regenerating brand assets
+## Scripts
 
-The icon set, mark/wordmark SVGs, and OG image live under `public/brand/` and
-`src/app/icon.*`. To regenerate after changing the brand source:
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start the development server. |
+| `npm run build` | Create an optimized production build. |
+| `npm run start` | Serve the production build. |
+| `npm run lint` | Run ESLint. |
+| `npm run typecheck` | Run TypeScript without emitting files. |
+| `npm run php` | Start the optional PHP sidecar on port 8080. |
+
+To regenerate the brand assets (mark, wordmark, icons, OG image):
 
 ```bash
 node scripts/generate-assets.mjs
 ```
 
-### Project report and screenshots
-
-`docs/EduPath-AI-Project-Report.pdf` is the submission report: architecture,
-agent loop, feature walkthrough, brand figures, and product screenshots. It is
-generated locally and is not needed to run the app.
-
-```bash
-# 1. (optional) capture fresh screenshots — with `npm run dev` running
-node scripts/capture-screenshots.mjs
-
-# 2. build the PDF
-npm run report
-```
-
-- Playwright is **not** a project dependency. Install it separately, for example
-  `npm i playwright && npx playwright install chromium`, and set
-  `PLAYWRIGHT_PATH` if it is not resolvable from the repo.
-- `BASE_URL` defaults to `http://localhost:3000`; override it for another host.
-- Screenshots go to `docs/screenshots/` and are optional — the report still
-  generates a complete document without them.
-- `npm run report` runs Python 3 + matplotlib, reads brand art from
-  `public/brand/`, and writes `docs/EduPath-AI-Project-Report.pdf`.
-
-See `docs/README.md` for the report index and regeneration notes.
-
-### Try the adaptive demo (60 seconds)
-
-1. On the landing page, click **Explore as demo learner “Alex”** → onboarding auto-fills **Alex**.
-2. Review Alex's profile → the dashboard shows skill gaps vs. *Machine Learning Engineer*.
-3. Open the **Roadmap** — the initial journey starts at *Statistics*.
-4. Go to **Assessment** and take the *Statistics Checkpoint* (demo auto-completes).
-   Alex scores **48%**.
-5. Watch the **Evaluation Agent** flag *Probability* weaknesses, then review the
-   **proposed updated roadmap**: it inserts reinforcement before Machine Learning.
-6. **Accept** the change → the roadmap visibly adapts.
-7. In **Ask EduPath**, ask *"Why did my roadmap change?"* — full evidence-based
-   explanation.
-
 ## Environment variables
 
-The demo is fully deterministic and runs with **no keys** — it works offline out of
-the box.
+The demo runs with **no keys**.
 
 | Variable | Required | Description |
 | --- | --- | --- |
-| `NEXT_PUBLIC_PHP_API_URL` | no | base URL of the PHP sidecar, e.g. `http://localhost:8080` |
-| `EDUPATH_ALLOWED_ORIGINS` | no | PHP-only: comma-separated allowed browser origins |
-| `EDUPATH_ADMIN_USER` | no | PHP-only: admin username for `/admin/index.php` |
-| `EDUPATH_ADMIN_PASS` | no | PHP-only: admin password for `/admin/index.php` |
+| `NEXT_PUBLIC_PHP_API_URL` | no | Base URL of the PHP sidecar, e.g. `http://localhost:8080`. |
+| `EDUPATH_ALLOWED_ORIGINS` | no | PHP-only: comma-separated browser origins. Loopback origins are always allowed on any port. |
+| `EDUPATH_ADMIN_USER` | no | PHP-only: admin username for `/admin/index.php`. |
+| `EDUPATH_ADMIN_PASS` | no | PHP-only: admin password for `/admin/index.php`. |
 
-Only `NEXT_PUBLIC_*` variables are visible to the browser. Set the `EDUPATH_*`
-values in the **PHP sidecar's** environment — your shell when running
-`npm run php`, or the PHP host's dashboard in production.
-
-Copy `.env.example` → `.env.local` and fill as needed. Secrets stay server-side;
-`.env*` is gitignored and never committed.
-
-## Development workflow (feature branches)
-
-```bash
-git checkout -b feature/improve-dashboard    # branch from main
-# … implement …
-npm run lint && npm run build                 # must pass before merging
-git commit -m "feat: improve dashboard UX"
-git push -u origin feature/improve-dashboard
-# → Vercel preview deployment → test → merge to main
-```
-
-`main` = production. Merge via a normal commit; Vercel deploys production from `main`.
+Copy `.env.example` to `.env.local` as needed. `EDUPATH_*` variables belong to the
+PHP process, not the browser. Never commit `.env.local`.
 
 ## Deployment
 
-The Next.js app deploys to [Vercel](https://vercel.com) from this GitHub repo. Set
-the build command `npm run build` and deploy. No server keys are required for the
-deterministic demo.
+The Next.js app is deployed on **Vercel** from `main`:
 
-The optional PHP sidecar must be hosted somewhere that runs PHP 8 (shared hosting,
-Railway, Render, or a small VPS). Then set `NEXT_PUBLIC_PHP_API_URL` in Vercel to
-that public URL and `EDUPATH_ALLOWED_ORIGINS` on the PHP host to include your
-Vercel domain. The sidecar needs a persistent disk for its SQLite file; use the
-host's volume or database-backed storage rather than an ephemeral container.
-Without the sidecar, the app stays fully usable and falls back to local data and
-a browser-only feedback note.
+**https://edupath-ai-alpha.vercel.app**
 
-Production: <https://edupath-ai-alpha.vercel.app/>
+The optional PHP sidecar needs a PHP 8 host (Railway, Render, a VPS, or shared
+hosting) with a persistent disk for SQLite. Then:
 
----
+1. Set `NEXT_PUBLIC_PHP_API_URL` on Vercel to the sidecar URL.
+2. Set `EDUPATH_ALLOWED_ORIGINS` on the PHP host to include the Vercel domain.
+3. Override `EDUPATH_ADMIN_USER` / `EDUPATH_ADMIN_PASS` before exposing the admin page.
 
-## Future improvements
+Without the sidecar, the deployed app remains fully usable in local mode.
 
-- Replace the deterministic answer/heuristic layer with an LLM behind the same
-  `answer`/orchestrator interface, with streaming responses.
-- Persist learner history server-side (DB) instead of `localStorage`.
-- Community-contributed resources with verification, plus per-resource progress.
-- Team/mentor sharing and collaborative roadmaps.
-- Pluggable assessment question banks per role.
+## Quality
 
-## Contributors
+Every push and pull request runs the CI workflow (`.github/workflows/ci.yml`):
 
-- [masoodhamza07](https://github.com/masoodhamza07) — brand-identity polish, adaptive UX motion, accessibility, error boundaries, and demo documentation (merged PR #1).
+```bash
+npm ci
+npm run lint
+npm run typecheck
+npm run build
+```
+
+The demo is deterministic: same inputs produce the same plan, scores, and adaptive
+proposal, so the experience is reproducible offline.
+
+## Roadmap
+
+- Replace the deterministic answer layer with an optional hosted LLM behind the same interface.
+- Persist learner history server-side instead of `localStorage`.
+- Community-contributed resources with verification and per-resource progress.
+- Mentor/team sharing and collaborative roadmaps.
+- Pluggable assessment banks per role.
+
+## Contributing
+
+Contributions are welcome. Please read [`CONTRIBUTING.md`](CONTRIBUTING.md) for the
+branch, commit, and validation workflow.
+
+## License
+
+Released under the [MIT License](LICENSE).
+
+## Acknowledgements
+
+- [masoodhamza07](https://github.com/masoodhamza07) — brand identity, adaptive UX
+  motion, accessibility, error boundaries, and demo documentation (PR #1).
+- Built for the **Agentic AI Hackathon 2026**.

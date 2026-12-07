@@ -2,14 +2,23 @@
   "name": "edupath-ai",
   "version": "0.1.0",
   "private": true,
+  "description": "An adaptive, explainable learning-path agent built with Next.js and TypeScript.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Tauseef666-ctrl/edupath-ai.git"
+  },
+  "homepage": "https://edupath-ai-alpha.vercel.app",
+  "engines": {
+    "node": ">=20.9.0"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "php": "php -S localhost:8080 -t services/php/public",
-    "report": "python3 scripts/generate-project-report.py"
+    "php": "php -S localhost:8080 -t services/php/public"
   },
   "dependencies": {
     "clsx": "^2.1.1",

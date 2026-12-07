@@ -109,7 +109,7 @@ export default function FeedbackPage() {
           Tell us what would make this path better.
         </h1>
         <p className="mt-2 text-[14px] leading-relaxed text-foreground/60">
-          This is a college project, so feedback is genuinely useful. Note a confusing
+          EduPath is an independent project, so honest feedback is genuinely useful. Note a confusing
           step, a wrong resource, or the thing that made the adaptive update click for
           you. Every note is read before the next revision.
         </p>
@@ -213,7 +213,7 @@ export default function FeedbackPage() {
                     type="email"
                     autoComplete="email"
                     maxLength={160}
-                    placeholder="you@college.edu"
+                    placeholder="you@example.com"
                     className="h-11 w-full rounded-xl border border-border bg-card px-3.5 text-[13.5px] outline-none placeholder:text-foreground/60 focus:border-accent/60 focus:ring-2 focus:ring-accent/15"
                   />
                 </label>

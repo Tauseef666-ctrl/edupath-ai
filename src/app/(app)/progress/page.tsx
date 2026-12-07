@@ -134,8 +134,8 @@ export default function ProgressPage() {
             <p className="text-[15px] font-semibold">A report you can actually submit</p>
             <p className="mt-1 max-w-xl text-[12.5px] leading-relaxed text-foreground/60">
               {reportService
-                ? "Snapshot your current gaps, assessment evidence, and every accepted adaptive change into a clean printable report. Useful for mentors, review panels, or your college submission pack."
-                : "Print this progress view — gaps, assessment evidence, and adaptive changes — for mentors or your college submission pack. Choose “Save as PDF” in the print dialog. This build runs without the optional report service, so there is no shareable link."}
+                ? "Snapshot your current gaps, assessment evidence, and every accepted adaptive change into a clean printable report. Useful for mentors, review panels, or your portfolio."
+                : "Print this progress view — gaps, assessment evidence, and adaptive changes — for mentors or your portfolio. Choose “Save as PDF” in the print dialog. This build runs without the optional report service, so there is no shareable link."}
             </p>
             <div aria-live="polite">
               {report ? (

@@ -47,6 +47,11 @@ next-env.d.ts
 /services/php/data/*.sqlite
 /services/php/data/*.sqlite-*
 
-# python
+# local-only generated artefacts (submission report, screenshots, capture tooling)
+/docs/
+/scripts/capture-screenshots.mjs
+/scripts/generate-project-report.py
+
+# python caches
 __pycache__/
 *.pyc
