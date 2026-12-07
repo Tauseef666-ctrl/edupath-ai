@@ -6,7 +6,7 @@ const description =
 
 export const metadata: Metadata = {
   title: {
-    default: "Console · EduPath AI",
+    default: "Console",
     template: "%s · EduPath AI",
   },
   description,
