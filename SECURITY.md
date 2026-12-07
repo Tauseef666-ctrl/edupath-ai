@@ -4,8 +4,8 @@
 
 Please do not open a public issue for security problems. Report them privately
 through GitHub's [private vulnerability reporting](https://github.com/Tauseef666-ctrl/edupath-ai/security/advisories/new)
-or by emailing the maintainer listed on the GitHub profile. Include the affected
-route or endpoint, reproduction steps, and the impact you expect.
+or by emailing <tauseefbrh11@gmail.com>. Include the affected route or endpoint,
+reproduction steps, and the impact you expect.
 
 You can expect an acknowledgement within a few days. This is a personal showcase
 project, so fixes are handled on a best-effort basis.

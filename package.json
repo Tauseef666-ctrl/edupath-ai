@@ -4,6 +4,10 @@
   "private": true,
   "description": "An adaptive, explainable learning-path agent built with Next.js and TypeScript.",
   "license": "MIT",
+  "author": {
+    "name": "Tauseef Khan",
+    "email": "tauseefbrh11@gmail.com"
+  },
   "repository": {
     "type": "git",
     "url": "https://github.com/Tauseef666-ctrl/edupath-ai.git"
