@@ -96,7 +96,13 @@ cycle **Observe → Reason → Act → Evaluate → Adapt → Explain**.
 - 💬 **Ask EduPath** — grounded Q&A (`"Why did my roadmap change?"`, `"What should I
   learn this week?"`, `"What is my biggest skill gap?"`) answered from your real state.
 - 📚 **Resource library** — curated resources (courses, docs, practice, projects,
-  videos) with type, difficulty, duration, and description.
+  videos) with type, difficulty, duration, and description; can sync from the
+  optional PHP catalog.
+- 📄 **Printable progress report** — save a snapshot of the learner's profile,
+  gaps, roadmap, assessments, and plan changes; the PHP sidecar returns a
+  printable report, with browser printing as the fallback.
+- 💌 **Feedback** — in-app feedback (bug, idea, mentor request, general) stored in
+  the PHP inbox when connected, or in this browser only when it isn't.
 - 🤖 **Agent activity** — a live timeline of each agent's work: what it did, when,
   and what it decided.
 - 🎨 **Brand identity suite** — generated mark/wordmark SVGs, app icon set, and a
@@ -104,18 +110,19 @@ cycle **Observe → Reason → Act → Evaluate → Adapt → Explain**.
 
 ## Tech stack
 
-- [Next.js](https://nextjs.org/) (App Router, static export) + React 19 + TypeScript
+- [Next.js](https://nextjs.org/) (App Router) + React 19 + TypeScript
 - [Tailwind CSS v4](https://tailwindcss.com/) — modern, responsive, dark-mode aware
 - [motion](https://motion.dev/) (`motion/react`) — smooth adaptive transitions
 - [lucide-react](https://lucide.dev/) — clean icon set
 - Deterministic agent engine in `src/lib/agents/*` — no network, no secrets, works offline
+- Optional PHP 8 sidecar in `services/php/` — report snapshots, feedback inbox, and a SQLite-backed resource catalog
 
 ## Project structure
 
 ```
 src/
   app/                  routing: /, /onboarding, /dashboard, /gaps, /roadmap,
-                        /assessment, /progress, /resources, /ask, /profile
+                        /assessment, /progress, /resources, /feedback, /ask, /profile
   components/           UI kit (ui.tsx, shell, roadmap, gap-ui, agent-activity…)
   lib/
     agents/             profile · skillgap · resource · planning · evaluation
@@ -125,6 +132,8 @@ src/
     ask.ts              grounded assistant over live learner state
     data/               roles, resources, assessments, demo seed
     types.ts            shared domain types
+services/php/           optional PHP sidecar: reports, feedback, resource catalog
+docs/                   report PDF, generated screenshots, and docs index
 ```
 
 ## Local setup
@@ -138,14 +147,45 @@ npm run dev
 ```
 
 Open <http://localhost:3000>. From the landing page click **Build My Learning Path**
-(or **Explore Demo**) to start onboarding.
+(or **Explore as demo learner “Alex”**) to start onboarding.
+
+### Optional PHP sidecar
+
+The app works completely without PHP — every feature falls back to local data
+and browser storage. To enable server-side report snapshots (a printable report
+from **Progress**), the feedback inbox, and the SQLite resource catalog:
+
+```bash
+# terminal 1 — start the sidecar on http://localhost:8080
+npm run php
+
+# terminal 2 — point the app at it
+NEXT_PUBLIC_PHP_API_URL=http://localhost:8080 npm run dev
+```
+
+Or add `NEXT_PUBLIC_PHP_API_URL=http://localhost:8080` to `.env.local` and run
+`npm run dev`. The sidecar serves `/api/health.php`, `/api/report.php`,
+`/api/feedback.php`, `/api/resources.php`, and `/admin/index.php`; see
+`services/php/README.md` for endpoint details.
+
+If `NEXT_PUBLIC_PHP_API_URL` is unset or unreachable, the Next.js app stays fully
+usable: resource sync falls back to local data, feedback is kept as a browser-only
+note, and **Progress** still offers browser printing as a report fallback.
+
+Set `EDUPATH_ALLOWED_ORIGINS` when the PHP service is used from a non-loopback
+host. Loopback origins (`localhost` / `127.0.0.1` / `[::1]`) are allowed on any
+port automatically, so `http://localhost:3200` works out of the box. Set
+`EDUPATH_ADMIN_USER` / `EDUPATH_ADMIN_PASS` before using `/admin/index.php`.
+These `EDUPATH_*` variables are read by the **PHP process**, not by Next.js. Data
+lives in `services/php/data/edupath.sqlite` (gitignored).
 
 ### Validation
 
 ```bash
 npm run lint        # ESLint
 npm run typecheck   # tsc --noEmit
-npm run build       # production build (static export)
+npm run build       # production build
+php -l services/php/src/bootstrap.php   # optional PHP syntax checks
 ```
 
 ### Regenerating brand assets
@@ -157,9 +197,34 @@ The icon set, mark/wordmark SVGs, and OG image live under `public/brand/` and
 node scripts/generate-assets.mjs
 ```
 
+### Project report and screenshots
+
+`docs/EduPath-AI-Project-Report.pdf` is the submission report: architecture,
+agent loop, feature walkthrough, brand figures, and product screenshots. It is
+generated locally and is not needed to run the app.
+
+```bash
+# 1. (optional) capture fresh screenshots — with `npm run dev` running
+node scripts/capture-screenshots.mjs
+
+# 2. build the PDF
+npm run report
+```
+
+- Playwright is **not** a project dependency. Install it separately, for example
+  `npm i playwright && npx playwright install chromium`, and set
+  `PLAYWRIGHT_PATH` if it is not resolvable from the repo.
+- `BASE_URL` defaults to `http://localhost:3000`; override it for another host.
+- Screenshots go to `docs/screenshots/` and are optional — the report still
+  generates a complete document without them.
+- `npm run report` runs Python 3 + matplotlib, reads brand art from
+  `public/brand/`, and writes `docs/EduPath-AI-Project-Report.pdf`.
+
+See `docs/README.md` for the report index and regeneration notes.
+
 ### Try the adaptive demo (60 seconds)
 
-1. On the landing page, click **Explore Demo** → onboarding auto-fills **Alex**.
+1. On the landing page, click **Explore as demo learner “Alex”** → onboarding auto-fills **Alex**.
 2. Review Alex's profile → the dashboard shows skill gaps vs. *Machine Learning Engineer*.
 3. Open the **Roadmap** — the initial journey starts at *Statistics*.
 4. Go to **Assessment** and take the *Statistics Checkpoint* (demo auto-completes).
@@ -175,13 +240,16 @@ node scripts/generate-assets.mjs
 The demo is fully deterministic and runs with **no keys** — it works offline out of
 the box.
 
-To opt into an optional hosted LLM provider behind the same interface (not required
-for the demo):
-
 | Variable | Required | Description |
 | --- | --- | --- |
-| `OPENAI_API_KEY` | no | server-side key for the optional AI provider abstraction |
-| `NEXT_PUBLIC_USE_LLM` | no | set `true` to route assisted answers through the provider |
+| `NEXT_PUBLIC_PHP_API_URL` | no | base URL of the PHP sidecar, e.g. `http://localhost:8080` |
+| `EDUPATH_ALLOWED_ORIGINS` | no | PHP-only: comma-separated allowed browser origins |
+| `EDUPATH_ADMIN_USER` | no | PHP-only: admin username for `/admin/index.php` |
+| `EDUPATH_ADMIN_PASS` | no | PHP-only: admin password for `/admin/index.php` |
+
+Only `NEXT_PUBLIC_*` variables are visible to the browser. Set the `EDUPATH_*`
+values in the **PHP sidecar's** environment — your shell when running
+`npm run php`, or the PHP host's dashboard in production.
 
 Copy `.env.example` → `.env.local` and fill as needed. Secrets stay server-side;
 `.env*` is gitignored and never committed.
@@ -201,8 +269,17 @@ git push -u origin feature/improve-dashboard
 
 ## Deployment
 
-Deploys as a static export to [Vercel](https://vercel.com) — connect the GitHub repo,
-set the build command `npm run build`, and deploy. No server keys required.
+The Next.js app deploys to [Vercel](https://vercel.com) from this GitHub repo. Set
+the build command `npm run build` and deploy. No server keys are required for the
+deterministic demo.
+
+The optional PHP sidecar must be hosted somewhere that runs PHP 8 (shared hosting,
+Railway, Render, or a small VPS). Then set `NEXT_PUBLIC_PHP_API_URL` in Vercel to
+that public URL and `EDUPATH_ALLOWED_ORIGINS` on the PHP host to include your
+Vercel domain. The sidecar needs a persistent disk for its SQLite file; use the
+host's volume or database-backed storage rather than an ephemeral container.
+Without the sidecar, the app stays fully usable and falls back to local data and
+a browser-only feedback note.
 
 Production: <https://edupath-ai-alpha.vercel.app/>
 
@@ -219,4 +296,4 @@ Production: <https://edupath-ai-alpha.vercel.app/>
 
 ## Contributors
 
-- [masoodhamza07](https://github.com/masoodhamza07) � brand-identity polish, adaptive UX motion, accessibility, error boundaries, and demo documentation (merged PR #1).
+- [masoodhamza07](https://github.com/masoodhamza07) — brand-identity polish, adaptive UX motion, accessibility, error boundaries, and demo documentation (merged PR #1).

@@ -1,23 +1,48 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import {
   Award,
   Clock,
+  ExternalLink,
+  FileDown,
   Flame,
   GitFork,
+  Printer,
   Sparkles,
   TrendingUp,
 } from "lucide-react";
 import { Badge, Card, EmptyState, ProgressBar, Button } from "@/components/ui";
+import { ROLES } from "@/lib/data/roles";
 import { useJourney } from "@/lib/store";
 import { completionOf } from "@/lib/agents/planning";
+import {
+  createReportSnapshot,
+  phpApiConfigured,
+  type ReportSnapshot,
+} from "@/lib/php-api";
 import { timeAgo, formatMinutes } from "@/lib/utils";
 import { ASSESSMENTS } from "@/lib/data/assessments";
 
 export default function ProgressPage() {
   const { state } = useJourney();
   const { plan, profile, skillGaps, assessmentResults } = state;
+  const [report, setReport] = useState<ReportSnapshot | null>(null);
+  const [reportPhase, setReportPhase] = useState<"idle" | "loading" | "error">("idle");
+  const reportService = phpApiConfigured();
+
+  async function exportReport() {
+    if (reportPhase === "loading") return;
+    setReportPhase("loading");
+    try {
+      const snapshot = await createReportSnapshot(state);
+      setReport(snapshot);
+      setReportPhase("idle");
+    } catch {
+      setReportPhase("error");
+    }
+  }
 
   if (!profile || !plan) {
     return (
@@ -97,6 +122,81 @@ export default function ProgressPage() {
         </Card>
       </div>
 
+      <Card
+        className="flex flex-wrap items-center justify-between gap-4 p-5 sm:p-6"
+        aria-busy={reportPhase === "loading"}
+      >
+        <div className="flex min-w-0 items-start gap-3">
+          <span className="flex h-10 w-10 flex-none items-center justify-center rounded-xl bg-accent-soft text-accent">
+            <FileDown className="h-5 w-5" />
+          </span>
+          <div className="min-w-0">
+            <p className="text-[15px] font-semibold">A report you can actually submit</p>
+            <p className="mt-1 max-w-xl text-[12.5px] leading-relaxed text-foreground/60">
+              {reportService
+                ? "Snapshot your current gaps, assessment evidence, and every accepted adaptive change into a clean printable report. Useful for mentors, review panels, or your college submission pack."
+                : "Print this progress view — gaps, assessment evidence, and adaptive changes — for mentors or your college submission pack. Choose “Save as PDF” in the print dialog. This build runs without the optional report service, so there is no shareable link."}
+            </p>
+            <div aria-live="polite">
+              {report ? (
+                <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px]">
+                  <span className="font-semibold text-success">Snapshot saved.</span>
+                  <a
+                    href={report.reportUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 font-semibold text-accent hover:underline"
+                  >
+                    Open saved report <ExternalLink className="h-3.5 w-3.5" />
+                  </a>
+                </p>
+              ) : null}
+              {reportPhase === "error" ? (
+                <p className="mt-2 max-w-xl text-[12px] leading-relaxed text-warning">
+                  The report service did not respond, so nothing was saved. Retry the
+                  export, or print this page and save it as a PDF.
+                </p>
+              ) : null}
+            </div>
+          </div>
+        </div>
+        <div className="flex shrink-0 flex-wrap gap-2 print:hidden">
+          {reportService ? (
+            <>
+              {reportPhase === "error" ? (
+                <Button
+                  variant="outline"
+                  icon={<Printer className="h-4 w-4" />}
+                  onClick={() => window.print()}
+                >
+                  Print this page
+                </Button>
+              ) : null}
+              <Button
+                onClick={exportReport}
+                loading={reportPhase === "loading"}
+                icon={<FileDown className="h-4 w-4" />}
+              >
+                {reportPhase === "loading"
+                  ? "Building report…"
+                  : reportPhase === "error"
+                    ? "Retry export"
+                    : report
+                      ? "Save a fresh snapshot"
+                      : "Export progress report"}
+              </Button>
+            </>
+          ) : (
+            <Button
+              onClick={() => window.print()}
+              icon={<Printer className="h-4 w-4" />}
+            >
+              Print progress report
+            </Button>
+          )}
+        </div>
+      </Card>
+
       <div className="grid gap-6 lg:grid-cols-2">
         <Card className="p-5 sm:p-6">
           <p className="mb-4 text-[15px] font-semibold">Skill readiness</p>
@@ -171,7 +271,10 @@ export default function ProgressPage() {
         <div className="flex items-center gap-3">
           <GitFork className="h-5 w-5 text-amber-500" />
           <div>
-            <p className="text-[14px] font-semibold">{gapped.length} gaps remain before {profile.targetRole}</p>
+            <p className="text-[14px] font-semibold">
+              {gapped.length} gaps remain before{" "}
+              {ROLES[profile.targetRole]?.label ?? profile.targetRole}
+            </p>
             <p className="text-[12.5px] text-foreground/55">
               {gapped[0] ? `Highest priority: ${gapped[0].skill.name}` : "All clear"}
             </p>

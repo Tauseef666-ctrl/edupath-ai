@@ -1,15 +1,17 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   BookOpen,
   Clock,
   ExternalLink,
   Library,
+  Loader2,
 } from "lucide-react";
 import { Badge, Card, EmptyState, cx } from "@/components/ui";
 import { RESOURCES } from "@/lib/data/resources";
 import { SKILLS } from "@/lib/data/roles";
+import { fetchPhpResources, phpApiConfigured } from "@/lib/php-api";
 import { formatMinutes } from "@/lib/utils";
 import type { Resource, ResourceType } from "@/lib/types";
 
@@ -23,18 +25,53 @@ const TYPE_LABEL: Record<ResourceType, string> = {
   book: "Book",
 };
 
-const ALL_SKILLS = Array.from(new Set(RESOURCES.map((r) => r.skillId))).sort(
-  (a, b) => (SKILLS[a]?.name ?? a).localeCompare(SKILLS[b]?.name ?? b)
-);
-
 export default function ResourcesPage() {
+  const configured = phpApiConfigured();
+  const [resources, setResources] = useState<Resource[]>(RESOURCES);
+  const [sync, setSync] = useState<"local" | "syncing" | "php" | "fallback">(
+    configured ? "syncing" : "local"
+  );
   const [skill, setSkill] = useState<string>("all");
   const [difficulty, setDifficulty] = useState<string>("all");
   const [type, setType] = useState<string>("all");
   const [duration, setDuration] = useState<string>("all");
 
+  useEffect(() => {
+    if (!configured) return;
+    let cancelled = false;
+    fetchPhpResources()
+      .then((items) => {
+        if (cancelled) return;
+        if (items.length === 0) {
+          setSync("fallback");
+          return;
+        }
+        setResources(items);
+        setSync("php");
+      })
+      .catch(() => {
+        if (!cancelled) setSync("fallback");
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [configured]);
+
+  const allSkills = useMemo(
+    () =>
+      Array.from(new Set(resources.map((r) => r.skillId))).sort((a, b) =>
+        (SKILLS[a]?.name ?? a).localeCompare(SKILLS[b]?.name ?? b)
+      ),
+    [resources]
+  );
+
+  // A remote catalog may not contain the skill picked from the local library.
+  useEffect(() => {
+    if (skill !== "all" && !allSkills.includes(skill)) setSkill("all");
+  }, [allSkills, skill]);
+
   const filtered = useMemo(() => {
-    return RESOURCES.filter((r) => {
+    return resources.filter((r) => {
       if (skill !== "all" && r.skillId !== skill) return false;
       if (difficulty !== "all" && r.difficulty !== difficulty) return false;
       if (type !== "all" && r.type !== type) return false;
@@ -43,16 +80,35 @@ export default function ResourcesPage() {
       if (duration === "long" && r.durationMinutes <= 300) return false;
       return true;
     });
-  }, [skill, difficulty, type, duration]);
+  }, [resources, skill, difficulty, type, duration]);
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Resource library</h1>
-        <p className="mt-1 text-[14px] text-foreground/55">
-          Hand-curated learning material — every link verified, no invented URLs. The Resource Agent
-          picks from this same library when building your journey.
-        </p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Resource library</h1>
+          <p className="mt-1 max-w-2xl text-[14px] leading-relaxed text-foreground/55">
+            Hand-curated learning material — every link verified, no invented URLs. The Resource Agent
+            picks from this same library when building your journey.
+          </p>
+        </div>
+        <div className="flex flex-col items-start gap-1.5 sm:items-end">
+          <Badge
+            tone={sync === "php" ? "emerald" : sync === "fallback" ? "amber" : "zinc"}
+            icon={sync === "syncing" ? <Loader2 className="animate-spin" /> : null}
+          >
+            {sync === "php"
+              ? "Synced from PHP catalog"
+              : sync === "syncing"
+                ? "Syncing catalog…"
+                : "Local curated library"}
+          </Badge>
+          {sync === "fallback" ? (
+            <p className="text-[11.5px] text-warning">
+              Catalog service unreachable — showing the bundled library.
+            </p>
+          ) : null}
+        </div>
       </div>
 
       <Card className="p-4">
@@ -65,7 +121,7 @@ export default function ResourcesPage() {
               className="h-9 w-full rounded-lg border border-border bg-card px-2.5 text-[13px] outline-none focus:border-accent/60"
             >
               <option value="all">All skills</option>
-              {ALL_SKILLS.map((s) => (
+              {allSkills.map((s) => (
                 <option key={s} value={s}>{SKILLS[s]?.name ?? s}</option>
               ))}
             </select>

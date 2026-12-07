@@ -13,6 +13,7 @@ import {
   ClipboardCheck,
   TrendingUp,
   Library,
+  MessageCircle,
   MessagesSquare,
   Menu,
   X,
@@ -52,7 +53,7 @@ function DemoStepper() {
     true,
   ];
   return (
-    <nav aria-label="Demo journey" className="border-b border-border bg-muted/30">
+    <nav aria-label="Demo journey" className="border-b border-border bg-muted/30 print:hidden">
       <div className="mx-auto flex max-w-[1400px] items-center gap-1 overflow-x-auto px-4 py-2 sm:px-6 lg:px-8">
         <span className="mr-2 flex-none text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground/40">
           Demo
@@ -163,7 +164,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const pending = state.plan?.pendingChange;
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen print:bg-white">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-xl focus:bg-accent focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-on-accent"
@@ -171,7 +172,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         Skip to content
       </a>
       {pending ? (
-        <div className="sticky top-0 z-40 border-b border-amber-500/25 bg-amber-500/10 px-4 py-2 text-center backdrop-blur">
+        <div className="sticky top-0 z-40 border-b border-amber-500/25 bg-amber-500/10 px-4 py-2 text-center backdrop-blur print:hidden">
           <Link
             href="/roadmap"
             className="text-[13px] font-medium text-amber-700 dark:text-amber-300 hover:underline"
@@ -181,7 +182,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       ) : null}
 
-      <header className="sticky top-0 z-30 glass">
+      <header className="sticky top-0 z-30 glass print:hidden">
         <div className="mx-auto flex h-16 max-w-[1400px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
             <button
@@ -205,6 +206,14 @@ export function AppShell({ children }: { children: ReactNode }) {
             >
               <MessagesSquare className="h-4 w-4 text-accent transition-transform duration-200 group-hover:-rotate-6" />
               Ask EduPath
+            </Link>
+            <Link
+              href="/feedback"
+              aria-label="Send feedback"
+              title="Send feedback"
+              className="hidden h-9 w-9 items-center justify-center rounded-xl border border-border bg-card text-foreground/55 hover:bg-muted hover:text-foreground sm:inline-flex"
+            >
+              <MessageCircle className="h-4 w-4" />
             </Link>
             <ThemeToggle />
           </div>
@@ -230,6 +239,14 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <MessagesSquare className="h-[18px] w-[18px]" />
                 Ask EduPath
               </Link>
+              <Link
+                href="/feedback"
+                onClick={() => setOpen(false)}
+                className="mt-1 flex w-full items-center gap-3 rounded-xl px-3 py-2 text-[13.5px] font-medium text-foreground/55 hover:bg-muted hover:text-foreground"
+              >
+                <MessageCircle className="h-[18px] w-[18px]" />
+                Send feedback
+              </Link>
             </motion.nav>
           ) : null}
         </AnimatePresence>
@@ -237,7 +254,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <DemoStepper />
 
-      <main id="main-content" className="mx-auto w-full max-w-[1400px] px-4 py-6 outline-none sm:px-6 lg:px-8 lg:py-8">
+      <main id="main-content" className="mx-auto w-full max-w-[1400px] px-4 py-6 outline-none sm:px-6 lg:px-8 lg:py-8 print:max-w-none print:p-0">
         {children}
       </main>
     </div>
