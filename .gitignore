@@ -47,8 +47,11 @@ next-env.d.ts
 /services/php/data/*.sqlite
 /services/php/data/*.sqlite-*
 
-# local-only generated artefacts (submission report, screenshots, capture tooling)
-/docs/
+# local-only generated artefacts (submission report, capture tooling)
+/docs/*
+!/docs/GOOD_FIRST_ISSUES.md
+!/docs/screenshot-dashboard.png
+!/docs/social-preview.png
 /scripts/capture-screenshots.mjs
 /scripts/generate-project-report.py
 
